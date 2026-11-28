@@ -4,19 +4,35 @@ from django.utils.html import escape
 from django.http import HttpResponse, HttpResponseNotFound
 
 
-BARES = [ 
-    {"id": 1, "nombre": "Casa Felipe", "barrio": "La Viña", 
-    "especialidad": "tortillitas de camarones", "precio": 18},
+BARES = [
+    {"id": 1, "nombre": "Casa Felipe", "barrio": "La Viña",
+     "especialidad": "tortillitas de camarones", "precio": 18, "fundado": 1985},
 
-    {"id": 2, "nombre": "El Faro", "barrio": "El Pópulo", 
-    "especialidad": "choco frito", "precio": 30},
-    
-    {"id": 3, "nombre": "Bar Cañailla", "barrio": "La Viña", 
-    "especialidad": "cañailla", "precio": 22},
+    {"id": 2, "nombre": "El Faro", "barrio": "El Pópulo",
+     "especialidad": "choco frito", "precio": 30, "fundado": 1964},
+
+    {"id": 3, "nombre": "Bar Cañailla", "barrio": "La Viña",
+     "especialidad": "cañailla", "precio": 22, "fundado": 1990},
 
     {"id": 4, "nombre": "<b>Bar</b> Inventado", "barrio": "La Viña",
-    "especialidad": "nada", "precio": 0},
+     "especialidad": "nada", "precio": 0, "fundado": 2000},
+
+    {"id": 5, "nombre": 'Bar "La Esquina" & Co.', "barrio": "El Pópulo",
+     "especialidad": "nada", "precio": 0, "fundado": 2001},
 ]
+
+
+#Act 2 del punto 5 del temario:
+# Contar cuantos bares hay en cada barrio
+
+def contar_por_barrio(bares):
+    conteo = {} 
+    for bar in bares:
+        barrio = bar["barrio"]
+        # conteo.get(barrio, 0) significa q si el barrio aún no está empieza en 0
+        # y le suma 1 por cada bar que encuentra
+        conteo[barrio] = conteo.get(barrio, 0) + 1
+    return conteo
 
 
 #Act 1 del punto 4 del temario:
