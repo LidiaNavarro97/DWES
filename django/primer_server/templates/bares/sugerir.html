@@ -16,7 +16,7 @@
 {% endif %}
 
 <form method="post">
-    {% csrf_token %}
+    {% csrf_token %} <!--un ataque, poder tener abierto en otra pestaña una web q envie un POST-->
 
         
     <label for="nombre">Nombre del bar</label> 
