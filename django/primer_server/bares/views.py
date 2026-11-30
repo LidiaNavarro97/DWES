@@ -2,24 +2,7 @@ from django.shortcuts import render
 from django.http import HttpResponse
 from django.utils.html import escape
 from django.http import HttpResponse, HttpResponseNotFound
-
-
-BARES = [
-    {"id": 1, "nombre": "Casa Felipe", "barrio": "La Viña",
-     "especialidad": "tortillitas de camarones", "precio": 18, "fundado": 1985},
-
-    {"id": 2, "nombre": "El Faro", "barrio": "El Pópulo",
-     "especialidad": "choco frito", "precio": 30, "fundado": 1964},
-
-    {"id": 3, "nombre": "Bar Cañailla", "barrio": "La Viña",
-     "especialidad": "cañailla", "precio": 22, "fundado": 1990},
-
-    {"id": 4, "nombre": "<b>Bar</b> Inventado", "barrio": "La Viña",
-     "especialidad": "nada", "precio": 0, "fundado": 2000},
-
-    {"id": 5, "nombre": 'Bar "La Esquina" & Co.', "barrio": "El Pópulo",
-     "especialidad": "nada", "precio": 0, "fundado": 2001},
-]
+from bares import datos
 
 
 #Act 2 del punto 5 del temario:
@@ -54,15 +37,13 @@ def inspector(request):
 
 def portada(request):
     
-    return HttpResponse(
-        "<h1>De tapeo por Cádiz</h1>"
-        "<p>Guía de bares del casco antiguo. En obras.</p>"
-    )
+    contexto = {"bares": datos.listar_bares()}
+    return render(request, "bares/portada.html", contexto)
 
 
 def listado(request):
     
-    contexto = {"bares": BARES}  
+    contexto = {"bares": datos.listar_bares()}  
     return render(request, "bares/listado.html", contexto)
 
 
@@ -81,11 +62,10 @@ def buscar(request):
 
 def detalle(request, pk):
     
-    for bar in BARES:
-        if bar["id"] == pk:
-            return render(request, "bares/detalle.html", {"bar": bar})
-    
-    return HttpResponseNotFound("No hay ningún bar con ese identificador.")
+    bar = datos.obtener_bar(pk)
+    if bar is None:
+        return HttpResponseNotFound("No hay ningún bar con ese identificador.")
+    return render(request, "bares/detalle.html", {"bar": bar})
 
 
 # Act 3 del punto 4 del temario
