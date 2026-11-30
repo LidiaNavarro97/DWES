@@ -8,5 +8,6 @@ urlpatterns = [
     path("bares/<int:pk>/", views.detalle, name="detalle"),
     path("inspector/", views.inspector, name="inspector"),
     path("bares/buscar/", views.buscar, name="buscar"),
-    path("bares/<int:pk>/plato/", views.plato, name="plato")
+    path("bares/<int:pk>/plato/", views.plato, name="plato"),
+    path("bares/sugerir/", views.sugerir, name="sugerir")
 ]

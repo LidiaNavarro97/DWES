@@ -4,6 +4,7 @@ from django.utils.html import escape
 from django.http import HttpResponse, HttpResponseNotFound
 from bares import datos
 
+BARRIOS = ["La Viña", "El Pópulo", "Santa María"]
 
 #Act 2 del punto 5 del temario:
 # Contar cuantos bares hay en cada barrio
@@ -62,6 +63,58 @@ def buscar(request):
     return render(request, "bares/buscar.html", contexto)
 
 
+def validar_sugerencia(valores):
+    """Devuelve la lista de errores de una sugerencia; vacía si es válida."""
+    
+    errores = []
+        
+    if valores["nombre"] == "":            
+        errores.append("Escribe el nombre del bar.")
+
+    if valores["barrio"] not in BARRIOS:
+        errores.append("Elige un barrio de la lista.")
+        
+    try:
+        precio = float(valores["precio"].replace(",", ".")) 
+    except ValueError: 
+        precio = None
+        
+    if precio is None or not 1 <= precio <= 100:            
+        errores.append("El precio medio debe ser un número entre 1 y 100.")
+  
+    return errores
+
+
+def sugerir(request):
+    valores = {"nombre": "", "barrio": "", "precio": "", "comentario": ""}   
+    errores = []  
+    resumen = None
+ 
+    if request.method == "POST":   
+        valores["nombre"] = request.POST.get("nombre", "").strip()      
+        valores["barrio"] = request.POST.get("barrio", "").strip()      
+        valores["precio"] = request.POST.get("precio", "").strip()      
+        valores["comentario"] = request.POST.get("comentario", "").strip()
+
+        errores = validar_sugerencia(valores)
+
+            
+        if not errores: 
+            resumen = { 
+                "nombre": valores["nombre"],               
+                "barrio": valores["barrio"],            
+                "precio": float(valores["precio"].replace(",", ".")),         
+            }
+
+        
+        contexto = {
+            "valores": valores,       
+            "errores": errores,      
+            "resumen": resumen,      
+            "barrios": BARRIOS,  
+        }
+    
+        return render(request, "bares/sugerir.html", contexto) 
 
 def detalle(request, pk):
     
