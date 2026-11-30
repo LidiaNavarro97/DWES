@@ -53,11 +53,14 @@ def buscar(request):
     
     termino = request.GET.get("q", "").strip().casefold() # casefold pasa todo a minúsculas
 
-    if termino == "":
-        return HttpResponse("Escribe un término de búsqueda: /bares/buscar/?q=camarones")
+    if termino:
+        resultados = datos.buscar_bares(termino)
+    else:
+        resultados = datos.listar_bares()
 
-    # escape porque el dato viene del cliente y va dentro del html
-    return HttpResponse(f"Buscando «{escape(termino)}»...")  
+    contexto = {"resultados": resultados, "q": termino}
+    return render(request, "bares/buscar.html", contexto)
+
 
 
 def detalle(request, pk):

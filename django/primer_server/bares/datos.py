@@ -1,5 +1,6 @@
 import json
 from pathlib import Path
+import unicodedata
 
 RUTAS_DATOS = Path(__file__).parent / "bares.json"
 
@@ -21,6 +22,8 @@ def obtener_bar(identificador: int) -> dict | None:
             return bar
     return None
 
+def normalizar_texto(texto):
+    return unicodedata.normalize('NFC', texto.casefold())
 
 def buscar_bares(termino: str) -> list[dict]:
     """Devuelve los bares cuyo nombre contiene el término.
@@ -32,12 +35,10 @@ def buscar_bares(termino: str) -> list[dict]:
     resultados = []
     
     for bar in BARES:
-        if termino in bar["nombre"]:
+        if normalizar_texto(termino) in normalizar_texto(bar["nombre"]):
             resultados.append(bar)
     return resultados   
 
-def normalizar_texto(texto):
-    return texto.casefold().normalize()
 
 
 def bares_por_barrio(barrio):

@@ -9,5 +9,5 @@
      "especialidad": "cañailla", "precio": 22, "fundado": 1990},
 
     {"id": 4, "nombre": "<b>Bar</b> Inventado", "barrio": "La Viña",
-     "especialidad": "nada", "precio": 0, "fundado": 2000},
+     "especialidad": "nada", "precio": 0, "fundado": 2000}
 ]
