@@ -12,8 +12,12 @@
         <nav>
             <a href="{% url 'listado' %}">Bares</a> <!--tag-->
         </nav>
+
+        <form action="{% url 'buscar' %}" method="get">
+            <input type="search" id="q-cabecera" name="q" placeholder="Buscar bares..." value="{{ q }}">
+            <button type="submit">Buscar</button>
+        </form>
     </header>
-    
     <main>
     {% block contenido %}
     {% endblock %}

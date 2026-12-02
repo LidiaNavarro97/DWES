@@ -22,6 +22,14 @@ def obtener_bar(identificador: int) -> dict | None:
             return bar
     return None
 
+
+def listar_barrios() -> list[str]:
+    barrios = set()  # un set no admite repetidos
+    for bar in BARES:
+        barrios.add(bar["barrio"])
+    return sorted(barrios)  # sorted los ordena alfabéticamente
+
+
 def normalizar_texto(texto):
     return unicodedata.normalize('NFC', texto.casefold())
 
@@ -31,13 +39,22 @@ def buscar_bares(termino: str) -> list[dict]:
     La comparación ignora mayúsculas y minúsculas.
     """
     
-    termino = termino.casefold()
+    termino = normalizar_texto(termino)
     resultados = []
     
     for bar in BARES:
-        if normalizar_texto(termino) in normalizar_texto(bar["nombre"]):
-            resultados.append(bar)
-    return resultados   
+        if barrio and bar["barrio"] != barrio:
+
+            continue
+
+        nombre = normalizar_texto(bar["nombre"])
+        especialidad = normalizar_texto(bar.get("especialidad", ""))
+        if termino and termino not in nombre and termino not in especialidad:
+            continue
+
+        # Si llega aquí, el bar pasó todos los filtros activos
+        resultados.append(bar)
+    return resultados
 
 
 

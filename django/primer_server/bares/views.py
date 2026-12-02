@@ -38,7 +38,11 @@ def inspector(request):
 
 def portada(request):
     
-    contexto = {"bares": datos.listar_bares()}
+    contexto = {
+        "bares": datos.listar_bares(),
+        # el cálculo vive en la vista y la plantilla solo lo recorre
+        "conteo": contar_por_barrio(datos.listar_bares()),
+    }
     return render(request, "bares/portada.html", contexto)
 
 
@@ -51,16 +55,20 @@ def listado(request):
 
 # Act 2 del punto 4 del temario
 def buscar(request):
-    
-    termino = request.GET.get("q", "").strip().casefold() # casefold pasa todo a minúsculas
 
-    if termino:
-        resultados = datos.buscar_bares(termino)
-    else:
-        resultados = datos.listar_bares()
+    q = request.GET.get("q", "").strip()
+    barrio = request.GET.get("barrio", "").strip()
 
-    contexto = {"resultados": resultados, "q": termino}
+    resultados = datos.buscar_bares(q, barrio)
+
+    contexto = {
+        "resultados": resultados,
+        "q": q, # para rellenar el campo de texto
+        "barrio": barrio, # para dejar marcado el barrio elegido
+        "barrios": datos.listar_barrios(), # para pintar las opciones del <select>
+    }
     return render(request, "bares/buscar.html", contexto)
+
 
 
 def validar_sugerencia(valores):
@@ -107,14 +115,14 @@ def sugerir(request):
             }
 
         
-        contexto = {
-            "valores": valores,       
-            "errores": errores,      
-            "resumen": resumen,      
-            "barrios": BARRIOS,  
-        }
-    
-        return render(request, "bares/sugerir.html", contexto) 
+    contexto = {
+        "valores": valores,       
+        "errores": errores,      
+        "resumen": resumen,      
+        "barrios": BARRIOS,  
+    }
+
+    return render(request, "bares/sugerir.html", contexto) 
 
 def detalle(request, pk):
     
