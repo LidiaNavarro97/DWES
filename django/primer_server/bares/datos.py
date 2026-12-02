@@ -33,7 +33,7 @@ def listar_barrios() -> list[str]:
 def normalizar_texto(texto):
     return unicodedata.normalize('NFC', texto.casefold())
 
-def buscar_bares(termino: str) -> list[dict]:
+def buscar_bares(termino: str = "", barrio: str = "") -> list[dict]:
     """Devuelve los bares cuyo nombre contiene el término.
 
     La comparación ignora mayúsculas y minúsculas.

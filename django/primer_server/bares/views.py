@@ -1,4 +1,5 @@
 from django.shortcuts import render
+from django.shortcuts import redirect
 from django.http import HttpResponse
 from django.utils.html import escape
 from django.http import HttpResponse, HttpResponseNotFound
@@ -107,12 +108,9 @@ def sugerir(request):
         errores = validar_sugerencia(valores)
 
             
-        if not errores: 
-            resumen = { 
-                "nombre": valores["nombre"],               
-                "barrio": valores["barrio"],            
-                "precio": float(valores["precio"].replace(",", ".")),         
-            }
+        if not errores:
+            #exito: no dibujamos nada en la vista de sugerir, la mandamos a otra URL 
+            return redirect("sugerencia_enviada")
 
         
     contexto = {
@@ -124,11 +122,17 @@ def sugerir(request):
 
     return render(request, "bares/sugerir.html", contexto) 
 
+def sugerencia_enviada(request):
+    return render(request, "bares/sugerencia_enviada.html")
+
+
 def detalle(request, pk):
     
     bar = datos.obtener_bar(pk)
+    
     if bar is None:
-        return HttpResponseNotFound("No hay ningún bar con ese identificador.")
+        #return HttpResponseNotFound("No hay ningún bar con ese identificador.")
+        raise Http404("No hay ningún bar con ese identificador.")
     return render(request, "bares/detalle.html", {"bar": bar})
 
 

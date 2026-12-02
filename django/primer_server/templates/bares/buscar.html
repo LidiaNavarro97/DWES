@@ -14,7 +14,7 @@
             <option value="">Todos los barrios</option>
             {% for b in barrios %}
                 {# selected deja marcado el barrio elegido antes #}
-                <option value="{{ b }}" {% if b == barrio %}selected{% endif %}>{{ b }}</option>
+            <option value="{{ b }}" {% if b == barrio %}selected{% endif %}>{{ b }}</option>
             {% endfor %}
         </select> 
 
