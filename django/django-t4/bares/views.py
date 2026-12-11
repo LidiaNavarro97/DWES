@@ -4,6 +4,7 @@ from django.http import HttpResponse
 from django.utils.html import escape
 from django.http import HttpResponse, HttpResponseNotFound
 from bares import datos
+from django.http import Http404
 
 BARRIOS = ["La Viña", "El Pópulo", "Santa María"]
 
@@ -47,12 +48,23 @@ def portada(request):
     return render(request, "bares/portada.html", contexto)
 
 
+def portada_antigua(request):
+    # redirect("portada") busca la ruta con name="portada" y manda a esa URL
+    # permanent=True hace que la respuesta sea un 301 permanente en vez de un 302
+    return redirect("portada", permanent=True)
+
+
 def listado(request):
     
     contexto = {"bares": datos.listar_bares()}  
     return render(request, "bares/listado.html", contexto)
 
-
+# Act 1 del punto 9 del temario:
+# No procede aplicar PRG a la búsqueda, porque la respuesta del GET
+# es la propia página de resultados y recargarla solo repite un GET, que no
+# cambia nada en el servidor ni duplica ningún dato. PRG existe para proteger
+# las operaciones que modifican algo (como el POST de sugerir), y aquí no hay
+# nada que proteger
 
 # Act 2 del punto 4 del temario
 def buscar(request):
@@ -142,3 +154,5 @@ def detalle(request, pk):
 def plato(request, pk):
     # pk llega ya como número entero porque la ruta usa <int:pk>
     return HttpResponse(f"El plato estrella del bar {pk}")    
+
+
