@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+
+{% block titulo %}Portada — De tapeo por Cádiz{% endblock %}
+
+{% block contenido %}
+<h1>De tapeo por Cádiz</h1>
+
+<p>Guía de bares del casco antiguo. Ya tenemos {{ bares|length }} bares en la guía.</p>
+
+<h2>Bares por barrio</h2>
+<ul>
+    {% for barrio, total in conteo.items %}
+        <li>{{ barrio }}: {{ total }}</li>
+    {% endfor %}
+</ul>
+{% endblock %}
