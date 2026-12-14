@@ -5,8 +5,11 @@ from django.utils.html import escape
 from django.http import HttpResponse, HttpResponseNotFound
 from bares import datos
 from django.http import Http404
+from django.http import HttpResponseNotAllowed
+
 
 BARRIOS = ["La Viña", "El Pópulo", "Santa María"]
+UN_MES = 60 * 60 * 24 * 30  # en segundos
 
 #Act 2 del punto 5 del temario:
 # Contar cuantos bares hay en cada barrio
@@ -38,14 +41,44 @@ def inspector(request):
 
 # Create yout views here.
 
-def portada(request):
+def leer_visitas(request):
+
+    try:
+        visitas = int(request.COOKIES.get("visitas", "0"))
+    except ValueError:
+        visitas = 0
     
+    if visitas < 0:
+        visitas = 0
+
+    return visitas    
+
+def portada(request):
+
+    barrio= request.COOKIES.get("barrio", "")
+
+    if barrio not in BARRIOS:
+        #la cookie viene del cliente, puede faltar o traer lo q sea
+        barrio = ""
+
+    visitas = leer_visitas(request) + 1      
+
+
     contexto = {
         "bares": datos.listar_bares(),
         # el cálculo vive en la vista y la plantilla solo lo recorre
-        "conteo": contar_por_barrio(datos.listar_bares()),
+        "barrios": BARRIOS,
+        "barrio": barrio,
+        "bares_barrio": datos.bares_por_barrio(barrio),
+        "visitas": visitas,
     }
-    return render(request, "bares/portada.html", contexto)
+
+    respuesta = render(request, "bares/portada.html", contexto)
+
+    respuesta.set_cookie("visitas", str(visitas), max_age=UN_MES,
+                        httponly=True, samesite="Lax")
+    
+    return respuesta
 
 
 def portada_antigua(request):
@@ -121,7 +154,7 @@ def sugerir(request):
 
             
         if not errores:
-            #exito: no dibujamos nada en la vista de sugerir, la mandamos a otra URL 
+            request.session["ultima_sugerencia"] = valores["nombre"]
             return redirect("sugerencia_enviada")
 
         
@@ -134,8 +167,10 @@ def sugerir(request):
 
     return render(request, "bares/sugerir.html", contexto) 
 
+
 def sugerencia_enviada(request):
-    return render(request, "bares/sugerencia_enviada.html")
+    contexto = {"nombre": request.session.get("ultima_sugerencia", "")}
+    return render(request, "bares/sugerencia_enviada.html", contexto)
 
 
 def detalle(request, pk):
@@ -145,7 +180,43 @@ def detalle(request, pk):
     if bar is None:
         #return HttpResponseNotFound("No hay ningún bar con ese identificador.")
         raise Http404("No hay ningún bar con ese identificador.")
-    return render(request, "bares/detalle.html", {"bar": bar})
+
+    favoritos = request.session.get("favoritos", [])
+    contexto = {"bar": bar, "es_favorito": pk in favoritos}
+
+    return render(request, "bares/detalle.html", contexto)
+
+
+def alternar_favorito(request, pk):
+
+    if request.method != "POST":
+        return HttpResponseNotAllowed(["POST"])
+    if datos.obtener_bar(pk) is None:    
+        raise Http404("No hay ningún bar con ese identificador.")
+
+    
+    favoritos = request.session.get("favoritos", [])
+    if pk in favoritos:     
+        favoritos.remove(pk)
+    else:    
+        favoritos.append(pk)
+    
+    request.session["favoritos"] = favoritos
+    return redirect("detalle", pk=pk)
+
+
+
+def favoritos(request):
+    
+    bares = []
+    
+    for identificador in request.session.get("favoritos", []):    
+        bar = datos.obtener_bar(identificador)
+        
+        if bar is not None:  
+            bares.append(bar)
+    
+    return render(request, "bares/favoritos.html", {"bares": bares})
 
 
 # Act 3 del punto 4 del temario
@@ -156,3 +227,16 @@ def plato(request, pk):
     return HttpResponse(f"El plato estrella del bar {pk}")    
 
 
+def elegir_barrio(request):
+    if request.method != "POST":
+        return HttpResponseNotAllowed(["POST"])
+
+    barrio = request.POST.get("barrio", "")
+    respuesta = redirect("portada")
+
+    if barrio in BARRIOS:
+        respuesta.set_cookie("barrio", barrio, max_age=UN_MES,
+                            httponly=True, samesite="Lax")
+    else:
+        respuesta.delete_cookie("barrio")
+    return respuesta  

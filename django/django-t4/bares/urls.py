@@ -12,4 +12,8 @@ urlpatterns = [
     path("bares/sugerir/", views.sugerir, name="sugerir"),
     path("sugerir/gracias/", views.sugerencia_enviada, name="sugerencia_enviada"),
     path("portada-antigua/", views.portada_antigua, name="portada_antigua"),
+    path("barrio/", views.elegir_barrio, name="elegir_barrio"),
+    path("bares/<int:pk>/favorito/", views.alternar_favorito, name="alternar_favorito"),
+    path("favoritos/", views.favoritos, name="favoritos"),
+
 ]

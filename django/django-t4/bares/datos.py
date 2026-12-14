@@ -2,6 +2,7 @@ import json
 from pathlib import Path
 import unicodedata
 
+
 RUTAS_DATOS = Path(__file__).parent / "bares.json"
 
 with RUTAS_DATOS.open(encoding="utf-8") as fichero:
@@ -66,4 +67,8 @@ def bares_por_barrio(barrio):
         if bar.get('barrio') == barrio:
             resultado.append(bar)
     return resultado        
+
+
+      
+
 
