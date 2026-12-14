@@ -1,0 +1,60 @@
+# ACTIVIDADES SUELTAS DEL TEMA
+
+# ACT 1. Punto 1 -> HTTP no responde
+
+# Cookies: He elegido la página web de Moodle 
+
+#   Nombre1 -> BIGipServermoodle-php8
+#   Valor1 -> !v7qW9SDdCGO15uqEfQ0DIjfQDLvH4dZh1dB9bd0S+lpk0l8sARWD2+9NDZxqdLu3qtxEGgmUNQ010tI=
+
+#   Nombre2 -> MOODLEID1_procencad26
+#   Valor2 -> 877a149s88ch9mketo21akulcj
+
+#   Nombre3 -> MoodleSessionprocencad26
+#   Valor3 -> 877a149s88ch9mketo21akulcj
+
+# Ninguna tiene un valor legible.
+# El identificador de sesión es la tercera.
+
+
+# ACT 2. Punto 1 -> HTTP no responde
+
+# Tema claro/oscuro: 
+#   - No pasa nada si se cambia a mano.
+#   - Mecanismo: Cookie 
+#   - Solo cambia como ve el su pantalla
+
+# Cesta de la compra:
+#   - Si pasa si se cambia a mano.
+#   - Mecanismo: Sesión 
+#   - Podría cambiar precios o cantidades, el contenido se queda en el servidor.
+
+# "He aceptado el aviso de cookies:"
+#   - No pasa nada si se cambia a mano.
+#   - Mecanismo: Cookie 
+#   - Si la borra, solo vuelve a ver el aviso.
+
+# Usuario identificado: 
+#   - Si pasa si se cambia a mano.
+#   - Mecanismo: Sesión 
+#   - Si lo cambiara, se haría pasar por otro, la cookie solo lleva un id imposible de adivninar.
+
+# Ultima busqueda realizada:
+#   - No pasa nada si se cambia a mano.
+#   - Mecanismo: Cookie 
+#   - Es solo una comodidad.
+
+# Saldo de un monedero:
+#   - Si pasa si se cambia a mano.
+#   - Mecanismo: Servidor, la sesion solo dice quien es el usuario 
+#   - El saldo real debe guardarse en el servidor, y la sesion solo identifica al usuario para saber de quien es
+
+
+
+# ACT 3. Punto 1 -> HTTP no responde
+
+# Una variable global en views.py es una sola para todo el servidor, asi que si todos
+# los visitantes compartirían los mismos favoritos. Además se guarda solo en memoria,
+# como BARES, y se pierde al reiniciar el servidor.
+# HTTP no recuerda quién es cada visitante, asi que hace falta algo que lo identifique
+# en cada petición (cookie y sesión)
